@@ -51,12 +51,12 @@ async function startServer(): Promise<void> {
   } else {
     app.use(
       express.static(distDir, {
-        index: false,
+        index: 'index.html',
         maxAge: '7d',
       })
     );
 
-    app.get('/{*splat}', (req, res) => {
+    app.get('*', (req, res) => {
       if (req.path.startsWith('/api')) {
         res.status(404).json({ error: 'Endpoint không tồn tại.' });
         return;
