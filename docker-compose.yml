@@ -1,0 +1,26 @@
+services:
+  graduation-memory-book:
+    build: .
+    container_name: graduation-memory-book-2026
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      DATA_DIR: /app/data
+      DB_PATH: /app/data/graduation.sqlite
+      UPLOADS_DIR: /app/data/uploads
+      BACKUP_DIR: /app/backups
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    volumes:
+      # Persistent volume for SQLite database and uploaded photos
+      - ./data:/app/data
+      # Separate backup destination mount (can point to a different disk/NAS)
+      - ./backups:/app/backups
+    deploy:
+      replicas: 1

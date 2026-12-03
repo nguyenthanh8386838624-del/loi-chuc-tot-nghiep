@@ -1,0 +1,6 @@
+{
+  "name": "Thiệp Mời & Sổ Lưu Niệm Tốt Nghiệp 2026 — Nguyễn Văn Thạnh",
+  "description": "Thiệp mời lễ tốt nghiệp và sổ lưu niệm điện tử của Nguyễn Văn Thạnh tại Trường Đại học Nông Lâm TP.HCM ngày 04/12/2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
