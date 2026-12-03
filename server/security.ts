@@ -4,6 +4,7 @@ export const ALLOWED_RELATIONSHIPS = [
   'Bạn bè',
   'Gia đình',
   'Anh chị',
+  'Em',
   'Thầy cô',
   'Đồng nghiệp',
   'Khác',

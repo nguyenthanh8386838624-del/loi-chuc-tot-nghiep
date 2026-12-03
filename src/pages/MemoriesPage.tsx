@@ -10,6 +10,7 @@ const FILTERS: Array<'Tất cả' | Relationship> = [
   'Bạn bè',
   'Gia đình',
   'Anh chị',
+  'Em',
   'Thầy cô',
   'Đồng nghiệp',
   'Khác',
@@ -208,7 +209,7 @@ export function MemoriesPage() {
           </div>
         ) : (
           <div className="relative mt-10 space-y-8 border-l border-[#D4B478]/30 pl-5 sm:pl-8">
-            {memories.map((memory) => {
+            {memories.map((memory, memIdx) => {
               const isOpen = Boolean(openLetters[memory.id]);
               const dateLabel = new Date(memory.created_at + 'Z').toLocaleDateString('vi-VN', {
                 day: '2-digit',
@@ -217,7 +218,14 @@ export function MemoriesPage() {
               });
 
               return (
-                <article key={memory.id} className="relative">
+                <motion.article
+                  key={memory.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.45, delay: Math.min(memIdx * 0.06, 0.3), ease: [0.16, 1, 0.3, 1] }}
+                  className="relative"
+                >
                   {/* Timeline Node Marker */}
                   <span
                     aria-hidden="true"
@@ -304,11 +312,14 @@ export function MemoriesPage() {
                           {memory.images.length > 0 && (
                             <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
                               {memory.images.map((img, idx) => (
-                                <button
+                                <motion.button
                                   key={img.id}
                                   type="button"
+                                  whileHover={{ y: -5, rotate: 0, scale: 1.02 }}
+                                  whileTap={{ scale: 0.98 }}
+                                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                                   onClick={() => setLightbox({ memory, index: idx })}
-                                  className={`group flex flex-col bg-white p-3 pb-5 shadow-md ring-1 ring-[#081726]/10 transition-transform duration-200 hover:scale-[1.02] ${
+                                  className={`group flex flex-col bg-white p-3 pb-5 shadow-md ring-1 ring-[#081726]/10 ${
                                     idx % 2 === 0 ? 'sm:-rotate-1' : 'sm:rotate-1'
                                   }`}
                                 >
@@ -324,7 +335,7 @@ export function MemoriesPage() {
                                   <span className="mt-3 text-left font-editorial text-sm italic text-[#122A40]">
                                     {memory.sender_name} · #{idx + 1}
                                   </span>
-                                </button>
+                                </motion.button>
                               ))}
                             </div>
                           )}
@@ -332,7 +343,7 @@ export function MemoriesPage() {
                       )}
                     </AnimatePresence>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>
@@ -354,83 +365,94 @@ export function MemoriesPage() {
       </main>
 
       {/* Fullscreen Polaroid Lightbox */}
-      {lightbox && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Xem ảnh kỷ niệm toàn màn hình"
-          onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 p-4"
-        >
-          <div className="flex w-full max-w-5xl items-center justify-between pb-3 text-xs text-[#FFF8ED]/80">
-            <span>
-              {lightbox.memory.sender_name} · Ảnh {lightbox.index + 1}/{lightbox.memory.images.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setLightbox(null)}
-              aria-label="Đóng trình xem ảnh"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white hover:bg-white/10"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[82vh] w-full max-w-5xl items-center justify-center"
+      <AnimatePresence>
+        {lightbox && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xem ảnh kỷ niệm toàn màn hình"
+            onClick={() => setLightbox(null)}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 p-4"
           >
-            {lightbox.memory.images.length > 1 && (
+            <div className="flex w-full max-w-5xl items-center justify-between pb-3 text-xs text-[#FFF8ED]/80">
+              <span>
+                {lightbox.memory.sender_name} · Ảnh {lightbox.index + 1}/{lightbox.memory.images.length}
+              </span>
               <button
                 type="button"
-                aria-label="Ảnh trước"
-                onClick={() =>
-                  setLightbox((prev) =>
-                    prev
-                      ? {
-                          ...prev,
-                          index:
-                            (prev.index - 1 + prev.memory.images.length) %
-                            prev.memory.images.length,
-                        }
-                      : null
-                  )
-                }
-                className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/90"
+                onClick={() => setLightbox(null)}
+                aria-label="Đóng trình xem ảnh"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white hover:bg-white/10"
               >
-                <ChevronLeft className="h-6 w-6" />
+                <X className="h-5 w-5" />
               </button>
-            )}
+            </div>
 
-            <img
-              src={lightbox.memory.images[lightbox.index].url}
-              alt={`Kỷ niệm cùng ${lightbox.memory.sender_name}`}
-              referrerPolicy="no-referrer"
-              className="max-h-[78vh] w-auto max-w-full rounded object-contain"
-            />
+            <motion.div
+              key={`${lightbox.memory.id}-${lightbox.index}`}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[82vh] w-full max-w-5xl items-center justify-center"
+            >
+              {lightbox.memory.images.length > 1 && (
+                <button
+                  type="button"
+                  aria-label="Ảnh trước"
+                  onClick={() =>
+                    setLightbox((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            index:
+                              (prev.index - 1 + prev.memory.images.length) %
+                              prev.memory.images.length,
+                          }
+                        : null
+                    )
+                  }
+                  className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/90"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+              )}
 
-            {lightbox.memory.images.length > 1 && (
-              <button
-                type="button"
-                aria-label="Ảnh tiếp theo"
-                onClick={() =>
-                  setLightbox((prev) =>
-                    prev
-                      ? {
-                          ...prev,
-                          index: (prev.index + 1) % prev.memory.images.length,
-                        }
-                      : null
-                  )
-                }
-                className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/90"
-              >
-                <ChevronRight className="h-6 w-6" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+              <img
+                src={lightbox.memory.images[lightbox.index].url}
+                alt={`Kỷ niệm cùng ${lightbox.memory.sender_name}`}
+                referrerPolicy="no-referrer"
+                className="max-h-[78vh] w-auto max-w-full rounded object-contain"
+              />
+
+              {lightbox.memory.images.length > 1 && (
+                <button
+                  type="button"
+                  aria-label="Ảnh tiếp theo"
+                  onClick={() =>
+                    setLightbox((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            index: (prev.index + 1) % prev.memory.images.length,
+                          }
+                        : null
+                    )
+                  }
+                  className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/90"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

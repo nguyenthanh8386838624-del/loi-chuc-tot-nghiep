@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { ArrowLeft, BookOpen, Check, ImagePlus, Lock, Send, Trash2, Users } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, BookOpen, Check, ImagePlus, Lock, Mail, Send, Trash2, Users } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import type { Relationship } from '../types';
 
@@ -9,6 +9,7 @@ const RELATIONSHIPS: Relationship[] = [
   'Bạn bè',
   'Gia đình',
   'Anh chị',
+  'Em',
   'Thầy cô',
   'Đồng nghiệp',
   'Khác',
@@ -213,25 +214,57 @@ export function NewWishPage() {
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
             className="mt-8 rounded-2xl border border-[#D4B478]/45 bg-[#FFF8ED] p-8 text-center text-[#081726] shadow-2xl sm:p-12"
           >
-            {/* Animated Sent Letter Visual */}
-            <motion.div
-              initial={{ y: 20, opacity: 0, rotate: -4 }}
-              animate={{ y: 0, opacity: 1, rotate: 0 }}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-[#D4B478] bg-[#081726] text-[#D4B478]"
-            >
-              <Check className="h-9 w-9" />
-            </motion.div>
+            {/* Animated Flying Letter + Wax Seal Checkmark */}
+            <div className="relative mx-auto h-24 w-24">
+              <motion.div
+                initial={{ y: 24, x: -24, opacity: 0, rotate: -14, scale: 0.8 }}
+                animate={{
+                  y: [24, -18, -32],
+                  x: [-24, 16, 44],
+                  opacity: [0, 1, 0],
+                  rotate: [-14, 6, 14],
+                  scale: [0.8, 1.05, 0.7],
+                }}
+                transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+                className="pointer-events-none absolute inset-0 flex items-center justify-center text-[#176B3A]"
+              >
+                <Mail className="h-10 w-10" />
+              </motion.div>
 
-            <p className="mt-5 text-xs font-semibold tracking-[0.2em] text-[#176B3A] uppercase">
+              <motion.div
+                initial={{ scale: 0.5, opacity: 0, rotate: -20 }}
+                animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                transition={{ duration: 0.65, delay: 0.35, type: 'spring', stiffness: 220, damping: 16 }}
+                className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#D4B478] bg-[#081726] text-[#D4B478] shadow-xl"
+              >
+                <Check className="h-9 w-9" />
+              </motion.div>
+            </div>
+
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45 }}
+              className="mt-4 text-xs font-semibold tracking-[0.2em] text-[#176B3A] uppercase"
+            >
               Bức thư đã được gửi đi
-            </p>
-            <h1 className="mt-2 font-editorial text-3xl font-semibold text-[#081726] sm:text-4xl">
+            </motion.p>
+            <motion.h1
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.52 }}
+              className="mt-2 font-editorial text-3xl font-semibold text-[#081726] sm:text-4xl"
+            >
               Cảm ơn {senderName}!
-            </h1>
-            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#122A40]">
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+              className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#122A40]"
+            >
               “Cảm ơn bạn đã trở thành một phần trong thanh xuân của mình. Những lời chúc này sẽ được mình lưu giữ thật lâu!”
-            </p>
+            </motion.p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
@@ -393,26 +426,33 @@ export function NewWishPage() {
                 {previews.length > 0 && (
                   <div className="mt-4 space-y-4">
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                      {previews.map((item) => (
-                        <div
-                          key={item.id}
-                          className="group relative aspect-square overflow-hidden rounded-lg border border-[#081726]/15 bg-white p-1"
-                        >
-                          <img
-                            src={item.previewUrl}
-                            alt={item.file.name}
-                            className="h-full w-full rounded object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removePreview(item.id)}
-                            aria-label={`Xóa ảnh ${item.file.name}`}
-                            className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#081726]/85 text-[#FFF8ED] hover:bg-rose-700"
+                      <AnimatePresence>
+                        {previews.map((item) => (
+                          <motion.div
+                            key={item.id}
+                            layout
+                            initial={{ opacity: 0, scale: 0.88 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.82 }}
+                            transition={{ duration: 0.22 }}
+                            className="group relative aspect-square overflow-hidden rounded-lg border border-[#081726]/15 bg-white p-1"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      ))}
+                            <img
+                              src={item.previewUrl}
+                              alt={item.file.name}
+                              className="h-full w-full rounded object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removePreview(item.id)}
+                              aria-label={`Xóa ảnh ${item.file.name}`}
+                              className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#081726]/85 text-[#FFF8ED] transition-colors hover:bg-rose-700"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
                     </div>
 
                     <label className="flex items-start gap-2.5 text-xs leading-relaxed text-[#081726]/85 cursor-pointer">

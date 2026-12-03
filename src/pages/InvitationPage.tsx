@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   BookOpen,
   CalendarPlus,
@@ -235,13 +235,16 @@ export function InvitationPage() {
 
           {/* 2-Column Hero Split: Official Invitation Card + Graduation Video */}
           <motion.section
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12"
           >
             {/* Left Column: Formal Framed Editorial Invitation Card with Real Portrait & NLU Crest */}
-            <article
+            <motion.article
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               aria-label="Thiệp mời lễ tốt nghiệp chính thức"
               className="relative flex flex-col justify-between rounded-xl border border-[#D4B478]/45 bg-[#122A40] p-6 text-center shadow-xl sm:p-8 lg:col-span-6"
             >
@@ -252,79 +255,109 @@ export function InvitationPage() {
               />
 
               <div className="relative z-10 flex flex-col items-center">
-                <img
+                <motion.img
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
                   src="/assets/nlu-logo.png"
                   alt="Logo chính thức Trường Đại học Nông Lâm TP.HCM"
                   className="h-16 w-16 object-contain"
                 />
 
-                <p className="mt-4 text-sm font-medium text-[#D4B478]">
+                <motion.p
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.25 }}
+                  className="mt-4 text-sm font-medium text-[#D4B478]"
+                >
                   Thân mời{' '}
                   <strong className="font-semibold text-[#FFF8ED]">
                     {invitation ? invitation.guest_name : 'Anh/Chị/Em/Bạn'}
                   </strong>
-                </p>
+                </motion.p>
 
-                <h1 className="mt-1 font-editorial text-balance text-4xl font-semibold tracking-tight text-[#FFF8ED] sm:text-5xl">
+                <motion.h1
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.32 }}
+                  className="mt-1 font-editorial text-balance text-4xl font-semibold tracking-tight text-[#FFF8ED] sm:text-5xl"
+                >
                   Lễ Tốt Nghiệp
-                </h1>
+                </motion.h1>
 
                 <div className="my-4 h-px w-24 bg-[#D4B478]/60" />
 
                 {/* Real Graduate Portrait — strictly preserved aspect ratio, never cropped or altered */}
-                <div className="my-2 flex h-64 w-full items-center justify-center sm:h-72">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.6, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                  className="my-2 flex h-64 w-full items-center justify-center sm:h-72"
+                >
                   <img
                     src="/assets/graduate-portrait.png"
                     alt="Nguyễn Văn Thạnh trong lễ phục tốt nghiệp"
                     className="h-full w-auto max-w-full object-contain"
                   />
-                </div>
+                </motion.div>
 
-                <h2 className="mt-3 font-editorial text-3xl font-semibold text-[#FFF8ED]">
-                  {event.graduate_name}
-                </h2>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.46 }}
+                  className="w-full"
+                >
+                  <h2 className="mt-3 font-editorial text-3xl font-semibold text-[#FFF8ED]">
+                    {event.graduate_name}
+                  </h2>
 
-                <p className="mt-1 text-base font-medium text-[#FFF8ED]/90">
-                  {event.university}
-                </p>
-                <p className="mt-1 text-xs text-[#FFF8ED]/70">
-                  {event.ceremony_location}
-                </p>
-
-                <div className="mt-5 w-full border-t border-[#D4B478]/20 pt-4">
-                  <p className="font-mono text-xl font-semibold text-[#D4B478] tabular-nums">
-                    {event.ceremony_time}
+                  <p className="mt-1 text-base font-medium text-[#FFF8ED]/90">
+                    {event.university}
                   </p>
-                  <p className="mt-1 text-sm text-[#FFF8ED]/90">
-                    {event.ceremony_day_label}
+                  <p className="mt-1 text-xs text-[#FFF8ED]/70">
+                    {event.ceremony_location}
                   </p>
-                  <a
-                    href={`tel:${event.contact_phone.replace(/\s+/g, '')}`}
-                    className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#D4B478] hover:underline tabular-nums"
-                  >
-                    <Phone className="h-3.5 w-3.5" />
-                    <span>{event.contact_phone}</span>
-                  </a>
-                </div>
 
-                <p className="mt-5 max-w-md font-editorial text-lg italic leading-relaxed text-[#FFF8ED]/85">
-                  “Sự hiện diện của Anh/Chị/Em/Bạn là niềm vui và là món quà ý nghĩa trong ngày đặc biệt này của mình!”
-                </p>
+                  <div className="mt-5 w-full border-t border-[#D4B478]/20 pt-4">
+                    <p className="font-mono text-xl font-semibold text-[#D4B478] tabular-nums">
+                      {event.ceremony_time}
+                    </p>
+                    <p className="mt-1 text-sm text-[#FFF8ED]/90">
+                      {event.ceremony_day_label}
+                    </p>
+                    <a
+                      href={`tel:${event.contact_phone.replace(/\s+/g, '')}`}
+                      className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#D4B478] hover:underline tabular-nums"
+                    >
+                      <Phone className="h-3.5 w-3.5" />
+                      <span>{event.contact_phone}</span>
+                    </a>
+                  </div>
+
+                  <p className="mx-auto mt-5 max-w-md font-editorial text-lg italic leading-relaxed text-[#FFF8ED]/85">
+                    “Sự hiện diện của Anh/Chị/Em/Bạn là niềm vui và là món quà ý nghĩa trong ngày đặc biệt này của mình!”
+                  </p>
+                </motion.div>
               </div>
 
               <div className="relative z-10 mt-5 flex justify-center">
                 <button
                   type="button"
                   onClick={() => setPosterModalOpen(true)}
-                  className="text-xs font-medium text-[#D4B478] underline underline-offset-4 hover:text-[#FFF8ED]"
+                  className="text-xs font-medium text-[#D4B478] underline underline-offset-4 transition-colors hover:text-[#FFF8ED]"
                 >
                   Xem ảnh thiệp mời gốc toàn màn hình
                 </button>
               </div>
-            </article>
+            </motion.article>
 
             {/* Right Column: Official Graduation MP4 Video + Ceremony Editorial Summary */}
-            <div className="flex flex-col justify-between gap-6 lg:col-span-6">
+            <motion.div
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col justify-between gap-6 lg:col-span-6"
+            >
               <div className="overflow-hidden rounded-xl border border-[#D4B478]/35 bg-[#040D16]">
                 <div className="flex items-center justify-between border-b border-[#D4B478]/20 bg-[#122A40]/70 px-4 py-2.5">
                   <span className="text-xs font-medium tracking-wider text-[#D4B478] uppercase">
@@ -415,21 +448,34 @@ export function InvitationPage() {
                   </button>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </motion.section>
 
           {/* Countdown Strip */}
-          <div className="mt-10">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.25 }}
+            className="mt-10"
+          >
             <CountdownTimer startIso={event.event_iso_start} endIso={event.event_iso_end} />
-          </div>
+          </motion.div>
 
           {/* RSVP Section (shown for personalized invitation links) */}
           {invitation ? (
-            <div className="mt-10">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="mt-10"
+            >
               <RsvpSection invitation={invitation} onUpdated={setInvitation} />
-            </div>
+            </motion.div>
           ) : (
-            <section
+            <motion.section
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
               id="rsvp-section"
               className="mt-10 rounded-xl border border-[#D4B478]/25 bg-[#122A40]/60 p-6 sm:p-8"
             >
@@ -448,14 +494,14 @@ export function InvitationPage() {
                 <div className="flex flex-wrap gap-3 shrink-0">
                   <Link
                     to="/memories"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D4B478]/50 px-5 py-2.5 text-sm font-medium text-[#FFF8ED] hover:bg-[#D4B478]/10 whitespace-nowrap"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D4B478]/50 px-5 py-2.5 text-sm font-medium text-[#FFF8ED] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#D4B478]/10 active:scale-[0.98] whitespace-nowrap"
                   >
                     <BookOpen className="h-4 w-4 text-[#D4B478]" />
                     <span>Xem Sổ Lưu Niệm</span>
                   </Link>
                 </div>
               </div>
-            </section>
+            </motion.section>
           )}
 
           {/* Editorial Footer */}
@@ -479,34 +525,44 @@ export function InvitationPage() {
       )}
 
       {/* Original High-Resolution Invitation Image Lightbox */}
-      {posterModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Ảnh thiệp mời tốt nghiệp gốc"
-          onClick={() => setPosterModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92vh] max-w-lg overflow-hidden rounded-xl border border-[#D4B478]/40 bg-[#081726]"
+      <AnimatePresence>
+        {posterModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Ảnh thiệp mời tốt nghiệp gốc"
+            onClick={() => setPosterModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
           >
-            <button
-              type="button"
-              onClick={() => setPosterModalOpen(false)}
-              aria-label="Đóng ảnh thiệp mời"
-              className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4B478]/40 bg-[#081726]/85 text-[#FFF8ED] hover:bg-[#122A40]"
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[92vh] max-w-lg overflow-hidden rounded-xl border border-[#D4B478]/40 bg-[#081726]"
             >
-              <X className="h-5 w-5" />
-            </button>
-            <img
-              src="/assets/aistudio/thiepmoi_568f613c.png"
-              alt="Thiệp mời lễ tốt nghiệp Nguyễn Văn Thạnh"
-              className="max-h-[88vh] w-auto object-contain"
-            />
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                onClick={() => setPosterModalOpen(false)}
+                aria-label="Đóng ảnh thiệp mời"
+                className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4B478]/40 bg-[#081726]/85 text-[#FFF8ED] hover:bg-[#122A40]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              <img
+                src="/assets/aistudio/thiepmoi_568f613c.png"
+                alt="Thiệp mời lễ tốt nghiệp Nguyễn Văn Thạnh"
+                className="max-h-[88vh] w-auto object-contain"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

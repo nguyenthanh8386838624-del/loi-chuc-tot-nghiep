@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Archive,
   Check,
@@ -64,6 +65,7 @@ const RELATIONSHIPS: Array<'' | Relationship> = [
   'Bạn bè',
   'Gia đình',
   'Anh chị',
+  'Em',
   'Thầy cô',
   'Đồng nghiệp',
   'Khác',
@@ -632,7 +634,13 @@ export function AdminPage() {
 
         {/* TAB 1: OVERVIEW */}
         {tab === 'overview' && stats && (
-          <section className="mt-8 space-y-8">
+          <motion.section
+            key="tab-overview"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="mt-8 space-y-8"
+          >
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
               {[
                 { label: 'Tổng khách mời', value: stats.total_invitations },
@@ -640,16 +648,19 @@ export function AdminPage() {
                 { label: 'Tổng lời chúc', value: stats.total_wishes },
                 { label: 'Ảnh kỷ niệm', value: stats.total_images },
                 { label: 'Lời chúc chưa đọc', value: stats.unread_wishes },
-              ].map((kpi) => (
-                <div
+              ].map((kpi, idx) => (
+                <motion.div
                   key={kpi.label}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: idx * 0.04 }}
                   className="rounded-xl border border-[#D4B478]/25 bg-[#122A40] p-5"
                 >
                   <p className="text-xs text-[#FFF8ED]/65">{kpi.label}</p>
                   <p className="mt-2 font-mono text-3xl font-semibold text-[#D4B478] tabular-nums">
                     {kpi.value}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </div>
 
@@ -722,12 +733,18 @@ export function AdminPage() {
                 )}
               </div>
             </div>
-          </section>
+          </motion.section>
         )}
 
         {/* TAB 2: INVITATIONS & RSVP */}
         {tab === 'invitations' && (
-          <section className="mt-8 space-y-6">
+          <motion.section
+            key="tab-invitations"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="mt-8 space-y-6"
+          >
             <div className="rounded-xl border border-[#D4B478]/25 bg-[#122A40] p-6">
               <h2 className="font-editorial text-2xl font-semibold text-[#FFF8ED]">
                 Tạo link thiệp mời cá nhân hóa
@@ -871,12 +888,18 @@ export function AdminPage() {
                 ))}
               </div>
             )}
-          </section>
+          </motion.section>
         )}
 
         {/* TAB 3: WISHES & PHOTOS MODERATION */}
         {tab === 'wishes' && (
-          <section className="mt-8 space-y-6">
+          <motion.section
+            key="tab-wishes"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="mt-8 space-y-6"
+          >
             <div className="rounded-xl border border-[#D4B478]/25 bg-[#122A40] p-5">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                 <div className="relative md:col-span-2">
@@ -1104,12 +1127,18 @@ export function AdminPage() {
                 ))}
               </div>
             )}
-          </section>
+          </motion.section>
         )}
 
         {/* TAB 4: EXPORT, BACKUP & RESTORE */}
         {tab === 'backup' && (
-          <section className="mt-8 space-y-8">
+          <motion.section
+            key="tab-backup"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="mt-8 space-y-8"
+          >
             {/* Exports */}
             <div className="rounded-xl border border-[#D4B478]/25 bg-[#122A40] p-6">
               <h2 className="font-editorial text-2xl font-semibold text-[#FFF8ED]">
@@ -1276,81 +1305,101 @@ export function AdminPage() {
                 </button>
               </form>
             </div>
-          </section>
+          </motion.section>
         )}
       </main>
 
       {/* QR Code Preview Modal */}
-      {qrPreview && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setQrPreview(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[#D4B478]/40 bg-[#FFF8ED] p-6 text-center text-[#081726]"
+      <AnimatePresence>
+        {qrPreview && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setQrPreview(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-editorial text-xl font-semibold">Mã QR Thiệp Mời</h3>
-              <button type="button" onClick={() => setQrPreview(null)} aria-label="Đóng QR">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="mt-1 text-sm font-semibold text-[#176B3A]">{qrPreview.guest_name}</p>
-            <img
-              src={qrPreview.qr_data_url}
-              alt={`QR Code cho ${qrPreview.guest_name}`}
-              className="mx-auto my-4 h-52 w-52 rounded-lg border border-[#081726]/15"
-            />
-            <a
-              href={qrPreview.qr_data_url}
-              download={`qr-thiep-moi-${qrPreview.token}.png`}
-              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-[#081726] px-4 py-2 text-xs font-semibold text-[#FFF8ED]"
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-2xl border border-[#D4B478]/40 bg-[#FFF8ED] p-6 text-center text-[#081726]"
             >
-              <Download className="h-4 w-4" />
-              <span>Tải ảnh QR Code</span>
-            </a>
-          </div>
-        </div>
-      )}
+              <div className="flex items-center justify-between">
+                <h3 className="font-editorial text-xl font-semibold">Mã QR Thiệp Mời</h3>
+                <button type="button" onClick={() => setQrPreview(null)} aria-label="Đóng QR">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <p className="mt-1 text-sm font-semibold text-[#176B3A]">{qrPreview.guest_name}</p>
+              <img
+                src={qrPreview.qr_data_url}
+                alt={`QR Code cho ${qrPreview.guest_name}`}
+                className="mx-auto my-4 h-52 w-52 rounded-lg border border-[#081726]/15"
+              />
+              <a
+                href={qrPreview.qr_data_url}
+                download={`qr-thiep-moi-${qrPreview.token}.png`}
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-[#081726] px-4 py-2 text-xs font-semibold text-[#FFF8ED]"
+              >
+                <Download className="h-4 w-4" />
+                <span>Tải ảnh QR Code</span>
+              </a>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Delete Confirmation Modal */}
-      {confirmDelete && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setConfirmDelete(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-xl border border-rose-400/35 bg-[#122A40] p-6 text-[#FFF8ED]"
+      <AnimatePresence>
+        {confirmDelete && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setConfirmDelete(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           >
-            <h3 className="font-editorial text-2xl font-semibold">Xác nhận xóa</h3>
-            <p className="mt-2 text-sm text-[#FFF8ED]/80">
-              Bạn có chắc chắn muốn xóa vĩnh viễn <strong className="text-[#D4B478]">{confirmDelete.label}</strong>? Thao tác này không thể hoàn tác.
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(null)}
-                className="min-h-[40px] rounded-md border border-[#D4B478]/30 px-4 py-2 text-xs font-medium text-[#FFF8ED]"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={() => void executeConfirmedDelete()}
-                className="min-h-[40px] rounded-md bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600"
-              >
-                Xóa vĩnh viễn
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-xl border border-rose-400/35 bg-[#122A40] p-6 text-[#FFF8ED]"
+            >
+              <h3 className="font-editorial text-2xl font-semibold">Xác nhận xóa</h3>
+              <p className="mt-2 text-sm text-[#FFF8ED]/80">
+                Bạn có chắc chắn muốn xóa vĩnh viễn <strong className="text-[#D4B478]">{confirmDelete.label}</strong>? Thao tác này không thể hoàn tác.
+              </p>
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(null)}
+                  className="min-h-[40px] rounded-md border border-[#D4B478]/30 px-4 py-2 text-xs font-medium text-[#FFF8ED]"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void executeConfirmedDelete()}
+                  className="min-h-[40px] rounded-md bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600"
+                >
+                  Xóa vĩnh viễn
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -7,6 +7,7 @@ let dbInstance: Database.Database | null = null;
 export interface Migration {
   version: number;
   name: string;
+  disableForeignKeys?: boolean;
   sql: string;
 }
 
@@ -87,6 +88,47 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
     `,
   },
+  {
+    version: 2,
+    name: 'add_em_relationship_option',
+    disableForeignKeys: true,
+    sql: `
+      CREATE TABLE wishes_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        invitation_id INTEGER REFERENCES invitations(id) ON DELETE SET NULL,
+        sender_name TEXT NOT NULL,
+        relationship TEXT NOT NULL CHECK (relationship IN ('Bạn bè', 'Gia đình', 'Anh chị', 'Em', 'Thầy cô', 'Đồng nghiệp', 'Khác')),
+        message TEXT NOT NULL CHECK (length(message) <= 2000),
+        memory_story TEXT NOT NULL DEFAULT '' CHECK (length(memory_story) <= 2000),
+        visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private', 'public')),
+        moderation_status TEXT NOT NULL DEFAULT 'pending' CHECK (moderation_status IN ('pending', 'approved', 'hidden')),
+        is_read INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0, 1)),
+        is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
+        idempotency_key TEXT UNIQUE,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      INSERT INTO wishes_new (
+        id, invitation_id, sender_name, relationship, message, memory_story,
+        visibility, moderation_status, is_read, is_favorite, idempotency_key,
+        created_at, updated_at
+      )
+      SELECT
+        id, invitation_id, sender_name, relationship, message, memory_story,
+        visibility, moderation_status, is_read, is_favorite, idempotency_key,
+        created_at, updated_at
+      FROM wishes;
+
+      DROP TABLE wishes;
+      ALTER TABLE wishes_new RENAME TO wishes;
+
+      CREATE INDEX IF NOT EXISTS idx_wishes_visibility_mod ON wishes(visibility, moderation_status, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_wishes_read_fav ON wishes(is_read, is_favorite);
+      CREATE INDEX IF NOT EXISTS idx_wishes_invitation_id ON wishes(invitation_id);
+      CREATE INDEX IF NOT EXISTS idx_wishes_created_at ON wishes(created_at DESC);
+    `,
+  },
 ];
 
 const DEFAULT_SETTINGS: Array<[string, string]> = [
@@ -116,11 +158,21 @@ function applyMigrations(db: Database.Database): void {
   for (const migration of MIGRATIONS) {
     const existing = getApplied.get(migration.version) as { version: number } | undefined;
     if (!existing) {
-      const tx = db.transaction(() => {
-        db.exec(migration.sql);
-        insertMigration.run(migration.version, migration.name);
-      });
-      tx();
+      if (migration.disableForeignKeys) {
+        db.pragma('foreign_keys = OFF');
+      }
+      try {
+        const tx = db.transaction(() => {
+          db.exec(migration.sql);
+          insertMigration.run(migration.version, migration.name);
+        });
+        tx();
+      } finally {
+        if (migration.disableForeignKeys) {
+          db.pragma('foreign_keys = ON');
+          db.pragma('foreign_key_check');
+        }
+      }
     }
   }
 
