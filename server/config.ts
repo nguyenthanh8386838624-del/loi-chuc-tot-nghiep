@@ -20,7 +20,8 @@ const runtimeSessionSecret = crypto.randomBytes(32).toString('hex');
 
 export const config = {
   port,
-  appUrl: (process.env.APP_URL || '').trim(),
+  appUrl: (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').trim(),
+  enableSelfPing: process.env.ENABLE_SELF_PING === 'true',
   dataDir,
   dbPath,
   uploadsDir,

@@ -41,6 +41,22 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
+## Triển khai lên Render & Bot giữ web luôn thức (Keep-Alive)
+
+Dự án đã có sẵn file `render.yaml` và workflow `.github/workflows/render-keepalive.yml`:
+
+1. Đẩy toàn bộ mã nguồn lên repository **GitHub** của bạn.
+2. Trên **Render**, chọn **New -> Blueprint** (hoặc **Web Service -> Docker**), chọn repo GitHub vừa đẩy.
+   - *Lưu ý về Persistent Disk*: File `render.yaml` cấu hình gắn disk `/app/data` (gói `starter`) để lưu SQLite và ảnh kỷ niệm lâu dài qua các lần deploy. Nếu bạn chọn gói **Free** trên Render, hãy bỏ phần `disk` khi tạo service (nhưng lưu ý gói Free của Render sẽ xóa file cục bộ mỗi khi redeploy/restart, nên hãy tải bản sao lưu ZIP thường xuyên tại `/admin`).
+3. **Kích hoạt Bot tự động gọi Render mỗi 10 phút (tránh ngủ sau 15 phút)**:
+   - Vào repo GitHub của bạn -> **Settings -> Secrets and variables -> Actions -> Variables** -> bấm **New repository variable**.
+   - Đặt tên: `RENDER_APP_URL`, giá trị: URL Render của bạn (ví dụ `https://graduation-memory-book-2026.onrender.com`).
+   - GitHub Actions sẽ tự động gọi `GET /api/health` mỗi 10 phút.
+   - Ngoài ra, bạn cũng có thể chạy bot giữ kết nối độc lập từ máy cá nhân hoặc server phụ:
+     ```bash
+     RENDER_APP_URL=https://ten-app.onrender.com node scripts/keep-alive-bot.ts
+     ```
+
 ## Sao lưu & Khôi phục qua dòng lệnh (CLI)
 
 - **Tạo bản sao lưu ngay**:

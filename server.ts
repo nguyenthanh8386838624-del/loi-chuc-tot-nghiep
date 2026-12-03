@@ -6,10 +6,12 @@ import { config } from './server/config.ts';
 import { closeDb, initDb } from './server/db.ts';
 import { createApiRouter } from './server/routes.ts';
 import { startDailyBackupScheduler } from './server/backup.ts';
+import { startSelfKeepAlive } from './server/keepalive.ts';
 
 async function startServer(): Promise<void> {
   initDb();
   startDailyBackupScheduler();
+  startSelfKeepAlive();
 
   const app = express();
   app.set('trust proxy', 1);

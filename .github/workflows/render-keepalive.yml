@@ -1,0 +1,29 @@
+name: Render Keep-Alive Bot
+
+on:
+  schedule:
+    # Ping Render every 10 minutes so the service stays awake (< 15 min idle threshold)
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render Health Endpoint
+        env:
+          RENDER_URL: ${{ vars.RENDER_APP_URL || secrets.RENDER_APP_URL }}
+        run: |
+          if [ -z "$RENDER_URL" ]; then
+            echo "RENDER_APP_URL variable is not configured yet. Skipping ping."
+            exit 0
+          fi
+          TARGET="${RENDER_URL%/}/api/health"
+          echo "Pinging $TARGET ..."
+          STATUS=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 25 "$TARGET" || echo "000")
+          echo "HTTP Status: $STATUS"
+          cat /tmp/health.json || true
+          echo ""
+          if [ "$STATUS" != "200" ]; then
+            echo "Warning: Render returned status $STATUS (it may still be waking up)."
+          fi
